@@ -19,7 +19,8 @@ impl AssetCode {
         if s.is_empty() {
             return Err(SymbolError::Empty);
         }
-        if !s.chars().all(|c| c.is_ascii_alphabetic()) {
+        // Digits stay: the balance endpoint returns codes such as USD1.
+        if !s.chars().all(|c| c.is_ascii_alphanumeric()) {
             return Err(SymbolError::NonAlphabetic);
         }
         // Uppercase before the legacy check (table is uppercase-keyed).
@@ -195,6 +196,12 @@ mod tests {
     #[test]
     fn asset_code_new_non_alphabetic_rejected() {
         assert_eq!(AssetCode::new("XBT.B"), Err(SymbolError::NonAlphabetic));
+    }
+
+    #[test]
+    fn asset_code_new_accepts_digits() {
+        assert_eq!(AssetCode::new("USD1").unwrap().as_str(), "USD1");
+        assert_eq!(AssetCode::new("usd1").unwrap().as_str(), "USD1");
     }
 
     #[test]
